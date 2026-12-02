@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lanche Express - Pedidos</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1> Spide Lanches </h1>
+    <p>Monte seu pedido e envie pelo WhatsApp</p>
+  </header>
+
+  <main>
+    <!-- CARDÁPIO -->
+    <section class="cardapio">
+      <h2>Cardápio</h2>
+      <div id="lista-produtos"></div>
+    </section>
+
+    <!-- RESUMO DO PEDIDO -->
+    <section class="resumo">
+      <h2>Seu Pedido</h2>
+      <div id="carrinho-vazio">Nenhum item adicionado.</div>
+      <ul id="carrinho"></ul>
+      <p class="total">Total: <strong id="total">R$ 0,00</strong></p>
+
+      <!-- TIPO -->
+      <div class="campo">
+        <label>Tipo de pedido:</label>
+        <label><input type="radio" name="tipo" value="Entrega" checked /> Entrega</label>
+        <label><input type="radio" name="tipo" value="Retirada" /> Retirada</label>
+      </div>
+
+      <!-- ENDEREÇO (só aparece se entrega) -->
+      <div class="campo" id="campo-endereco">
+        <label for="endereco">Endereço de entrega:</label>
+        <textarea id="endereco" rows="2" placeholder="Rua, número, bairro, referência..."></textarea>
+      </div>
+
+      <!-- PAGAMENTO -->
+      <div class="campo">
+        <label for="pagamento">Forma de pagamento:</label>
+        <select id="pagamento">
+          <option value="Pix">Pix</option>
+          <option value="Dinheiro">Dinheiro</option>
+          <option value="Cartão (débito)">Cartão (débito)</option>
+          <option value="Cartão (crédito)">Cartão (crédito)</option>
+        </select>
+      </div>
+
+      <!-- TROCO -->
+      <div class="campo" id="campo-troco" style="display:none;">
+        <label for="troco">Troco para quanto? (opcional):</label>
+        <input type="text" id="troco" placeholder="Ex: R$ 100,00" />
+      </div>
+
+      <!-- OBSERVAÇÃO -->
+      <div class="campo">
+        <label for="observacao">Observação:</label>
+        <textarea id="observacao" rows="2" placeholder="Ex: sem cebola, ponto da carne..."></textarea>
+      </div>
+
+      <!-- NOME E TELEFONE -->
+      <div class="campo">
+        <label for="nome">Seu nome:</label>
+        <input type="text" id="nome" placeholder="Nome para contato" />
+      </div>
+
+      <!-- BOTÕES -->
+      <button id="btn-enviar" class="btn-principal">📲 Enviar Pedido pelo WhatsApp</button>
+      <button id="btn-email" class="btn-secundario">✉️ Não tenho WhatsApp (enviar por e-mail)</button>
+    </section>
+  </main>
+
+  <footer>
+    <p>© Lanche Express - Pedidos sem servidor</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
