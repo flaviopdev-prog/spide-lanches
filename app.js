@@ -10,7 +10,7 @@ const CONFIG = {
   email: "pedidos@lancheexpress.com.br",
 
   // Nome do estabelecimento
-  nomeLoja: "Lanche Express",
+  nomeLoja: "Spider Lanches",
 };
 
 /* =========================================================
