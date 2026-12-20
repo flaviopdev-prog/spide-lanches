@@ -17,12 +17,14 @@ const CONFIG = {
    CARDÁPIO — EDITE OS PRODUTOS AQUI
    ========================================================= */
 const PRODUTOS = [
-  { id: 1, nome: "X-Burger", desc: "Pão, carne, queijo, alface e tomate", preco: 18.00 },
-  { id: 2, nome: "X-Bacon", desc: "Pão, carne, queijo, bacon e molho", preco: 22.00 },
-  { id: 3, nome: "X-Tudo", desc: "Tudo que tem direito!", preco: 28.00 },
-  { id: 4, nome: "Hot Dog", desc: "Pão, salsicha, milho e batata palha", preco: 12.00 },
-  { id: 5, nome: "Batata Frita", desc: "Porção individual", preco: 10.00 },
-  { id: 6, nome: "Refrigerante Lata", desc: "350ml gelado", preco: 6.00 },
+  { id: 1, nome: "X-Burger", desc: "Pão, carne, queijo, alface e tomate", preco: 18.00, categoria: "lanches" },
+  { id: 2, nome: "X-Bacon", desc: "Pão, carne, queijo, bacon e molho", preco: 22.00, categoria: "lanches" },
+  { id: 3, nome: "X-Tudo", desc: "Tudo que tem direito!", preco: 28.00, categoria: "lanches" },
+  { id: 4, nome: "Hot Dog", desc: "Pão, salsicha, milho e batata palha", preco: 12.00, categoria: "lanches" },
+  { id: 5, nome: "Batata Frita", desc: "Porção individual", preco: 10.00, categoria: "porcoes" },
+  { id: 6, nome: "Refrigerante Lata", desc: "350ml gelado", preco: 6.00, categoria: "bebidas" },
+  { id: 7, nome: "Combo X-Burger + Batata + Refri", desc: "O clássico completo", preco: 29.90, categoria: "combos" },
+  { id: 8, nome: "Combo X-Bacon + Batata + Refri", desc: "Com bacon extra", preco: 34.90, categoria: "combos" }
 ];
 
 /* =========================================================
@@ -34,26 +36,50 @@ const carrinho = {}; // { id: quantidade }
    RENDERIZAR CARDÁPIO
    ========================================================= */
 const listaProdutos = document.getElementById("lista-produtos");
+let categoriaAtual = "todos";
 
-PRODUTOS.forEach((p) => {
-  carrinho[p.id] = 0;
+function renderizarCardapio() {
+  listaProdutos.innerHTML = "";
 
-  const div = document.createElement("div");
-  div.className = "produto";
-  div.innerHTML = `
-    <div class="produto-info">
-      <strong>${p.nome}</strong>
-      <span>${p.desc} — R$ ${p.preco.toFixed(2).replace(".", ",")}</span>
-    </div>
-    <div class="produto-controle">
-      <button data-id="${p.id}" data-op="menos" disabled>−</button>
-      <span id="qtd-${p.id}">0</span>
-      <button data-id="${p.id}" data-op="mais">+</button>
-    </div>
-  `;
-  listaProdutos.appendChild(div);
+  PRODUTOS.forEach((p) => {
+    // Se não for "todos" e a categoria não bater, pula
+    if (categoriaAtual !== "todos" && p.categoria !== categoriaAtual) return;
+
+    // Garante que o carrinho tenha o item inicializado
+    if (carrinho[p.id] === undefined) carrinho[p.id] = 0;
+
+    const div = document.createElement("div");
+    div.className = "produto";
+    div.innerHTML = `
+      <div class="produto-info">
+        <strong>${p.nome}</strong>
+        <span>${p.desc} — R$ ${p.preco.toFixed(2).replace(".", ",")}</span>
+      </div>
+      <div class="produto-controle">
+        <button data-id="${p.id}" data-op="menos" ${carrinho[p.id] === 0 ? "disabled" : ""}>−</button>
+        <span id="qtd-${p.id}">${carrinho[p.id]}</span>
+        <button data-id="${p.id}" data-op="mais">+</button>
+      </div>
+    `;
+    listaProdutos.appendChild(div);
+  });
+}
+
+// Chama a renderização inicial
+renderizarCardapio();
+
+// Evento dos botões de categoria
+document.querySelectorAll(".cat-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    // Remove "ativo" de todos
+    document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("ativo"));
+    // Adiciona "ativo" no clicado
+    btn.classList.add("ativo");
+    // Atualiza categoria e re-renderiza
+    categoriaAtual = btn.dataset.categoria;
+    renderizarCardapio();
+  });
 });
-
 /* =========================================================
    CONTROLE DE QUANTIDADE
    ========================================================= */
