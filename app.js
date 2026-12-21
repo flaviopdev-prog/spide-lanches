@@ -2,19 +2,13 @@
    CONFIGURAÇÕES — ALTERE AQUI
    ========================================================= */
 const CONFIG = {
-  // Seu número no formato internacional, SEM + e SEM espaços
-  // Ex: Brasil 11 99999-8888 → "5511999998888"
   whatsapp: "5583996173133",
-
-  // E-mail para fallback
   email: "pedidos@lancheexpress.com.br",
-
-  // Nome do estabelecimento
   nomeLoja: "Spider Lanches",
 };
 
 /* =========================================================
-   CARDÁPIO — EDITE OS PRODUTOS AQUI
+   CARDÁPIO
    ========================================================= */
 const PRODUTOS = [
   { id: 1, nome: "X-Burger", desc: "Pão, carne, queijo, alface e tomate", preco: 18.00, categoria: "lanches" },
@@ -30,23 +24,25 @@ const PRODUTOS = [
 /* =========================================================
    ESTADO
    ========================================================= */
-const carrinho = {}; // { id: quantidade }
+const carrinho = {};
+// Inicializa TODOS os produtos com 0 para nunca dar undefined
+PRODUTOS.forEach(p => carrinho[p.id] = 0);
+
+let categoriaAtual = "todos";
+
+const listaProdutos = document.getElementById("lista-produtos");
+const elCarrinho = document.getElementById("carrinho");
+const elTotal = document.getElementById("total");
+const elVazio = document.getElementById("carrinho-vazio");
 
 /* =========================================================
    RENDERIZAR CARDÁPIO
    ========================================================= */
-const listaProdutos = document.getElementById("lista-produtos");
-let categoriaAtual = "todos";
-
 function renderizarCardapio() {
   listaProdutos.innerHTML = "";
 
   PRODUTOS.forEach((p) => {
-    // Se não for "todos" e a categoria não bater, pula
     if (categoriaAtual !== "todos" && p.categoria !== categoriaAtual) return;
-
-    // Garante que o carrinho tenha o item inicializado
-    if (carrinho[p.id] === undefined) carrinho[p.id] = 0;
 
     const div = document.createElement("div");
     div.className = "produto";
@@ -65,27 +61,12 @@ function renderizarCardapio() {
   });
 }
 
-// Chama a renderização inicial
-renderizarCardapio();
-
-// Evento dos botões de categoria
-document.querySelectorAll(".cat-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    // Remove "ativo" de todos
-    document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("ativo"));
-    // Adiciona "ativo" no clicado
-    btn.classList.add("ativo");
-    // Atualiza categoria e re-renderiza
-    categoriaAtual = btn.dataset.categoria;
-    renderizarCardapio();
-  });
-});
 /* =========================================================
    CONTROLE DE QUANTIDADE
    ========================================================= */
 listaProdutos.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
-  if (!btn) return;
+  if (!btn || btn.disabled) return;
 
   const id = Number(btn.dataset.id);
   const op = btn.dataset.op;
@@ -93,27 +74,21 @@ listaProdutos.addEventListener("click", (e) => {
   if (op === "mais") carrinho[id]++;
   if (op === "menos" && carrinho[id] > 0) carrinho[id]--;
 
+  // Atualiza apenas o número do contador clicado (mais rápido e seguro)
+  const spanQtd = document.getElementById(`qtd-${id}`);
+  if (spanQtd) spanQtd.textContent = carrinho[id];
+
+  // Atualiza o botão de menos (habilita/desabilita)
+  const btnMenos = listaProdutos.querySelector(`button[data-id="${id}"][data-op="menos"]`);
+  if (btnMenos) btnMenos.disabled = carrinho[id] === 0;
+
   atualizarUI();
 });
 
 /* =========================================================
    ATUALIZAR CARRINHO E TOTAL
    ========================================================= */
-const elCarrinho = document.getElementById("carrinho");
-const elTotal = document.getElementById("total");
-const elVazio = document.getElementById("carrinho-vazio");
-
 function atualizarUI() {
-  // Quantidades no cardápio + botões -/+
-  PRODUTOS.forEach((p) => {
-    document.getElementById(`qtd-${p.id}`).textContent = carrinho[p.id];
-    const btns = listaProdutos.querySelectorAll(`button[data-id="${p.id}"]`);
-    btns.forEach((b) => {
-      if (b.dataset.op === "menos") b.disabled = carrinho[p.id] === 0;
-    });
-  });
-
-  // Carrinho
   elCarrinho.innerHTML = "";
   let total = 0;
   let temItem = false;
@@ -137,13 +112,25 @@ function atualizarUI() {
   elVazio.style.display = temItem ? "none" : "block";
   elTotal.textContent = `R$ ${total.toFixed(2).replace(".", ",")}`;
 
-  // Habilita/desabilita envio
   document.getElementById("btn-enviar").disabled = !temItem;
   document.getElementById("btn-email").disabled = !temItem;
 }
 
 /* =========================================================
-   ENDEREÇO DINÂMICO (entrega x retirada)
+   FILTRO DE CATEGORIAS
+   ========================================================= */
+document.querySelectorAll(".cat-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("ativo"));
+    btn.classList.add("ativo");
+    categoriaAtual = btn.dataset.categoria;
+    renderizarCardapio();
+    atualizarUI();
+  });
+});
+
+/* =========================================================
+   ENDEREÇO E TROCO
    ========================================================= */
 document.querySelectorAll('input[name="tipo"]').forEach((radio) => {
   radio.addEventListener("change", () => {
@@ -155,16 +142,13 @@ document.querySelectorAll('input[name="tipo"]').forEach((radio) => {
   });
 });
 
-/* =========================================================
-   TROCO (só se pagamento = dinheiro)
-   ========================================================= */
 document.getElementById("pagamento").addEventListener("change", (e) => {
   const campo = document.getElementById("campo-troco");
   campo.style.display = e.target.value === "Dinheiro" ? "block" : "none";
 });
 
 /* =========================================================
-   MONTAR COMANDA (texto)
+   MONTAR COMANDA
    ========================================================= */
 function montarComanda() {
   const tipo = document.querySelector('input[name="tipo"]:checked').value;
@@ -232,28 +216,25 @@ function validar() {
 }
 
 /* =========================================================
-   ENVIAR PELO WHATSAPP
+   ENVIAR
    ========================================================= */
 document.getElementById("btn-enviar").addEventListener("click", () => {
   if (!validar()) return;
-
   const texto = montarComanda();
   const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(texto)}`;
   window.open(url, "_blank");
 });
 
-/* =========================================================
-   ENVIAR POR E-MAIL (fallback)
-   ========================================================= */
 document.getElementById("btn-email").addEventListener("click", () => {
   if (!validar()) return;
-
-  const texto = montarComanda().replace(/\*/g, ""); // remove * (markdown)
+  const texto = montarComanda().replace(/\*/g, "");
   const assunto = encodeURIComponent(`Pedido - ${CONFIG.nomeLoja}`);
   const corpo = encodeURIComponent(texto);
-
   window.location.href = `mailto:${CONFIG.email}?subject=${assunto}&body=${corpo}`;
 });
 
-/* Inicial */
+/* =========================================================
+   INICIALIZAÇÃO
+   ========================================================= */
+renderizarCardapio();
 atualizarUI();
